@@ -38,6 +38,11 @@ spec:
       name: dry-run
       type: string
       default: "false"
+    - description: >-
+        Name of the PipelineRun opening the PR, mentioned in the PR body. The Pipeline passes it
+        in because Tekton only resolves context.pipelineRun.name in a Pipeline.
+      name: pipeline-run
+      type: string
   steps:
     - image: "quay.io/okd/tekton-worker:latest"
       name: "propose-graph-update"
@@ -61,7 +66,7 @@ spec:
         - name: DRY_RUN
           value: $(params.dry-run)
         - name: PIPELINE_RUN
-          value: $(context.pipelineRun.name)
+          value: $(params.pipeline-run)
       script: |
         #!/usr/bin/env bash
         set -euo pipefail

@@ -99,6 +99,8 @@ spec:
           value: $(tasks.get-github-access-token.results.githubapp-token)
         - name: dry-run
           value: $(params.dry-run)
+        - name: pipeline-run
+          value: $(context.pipelineRun.name)
       runAfter:
         - get-github-access-token
   finally:

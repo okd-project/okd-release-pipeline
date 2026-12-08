@@ -31,6 +31,11 @@ spec:
     - name: matrix-secret
       type: string
       default: "okd-matrix-bot-auth"
+    - description: >-
+        Name of the release PipelineRun starting this run, used to label the child run.
+        The Pipeline passes it in because Tekton only resolves context.pipelineRun.name in a Pipeline.
+      name: parent-pipelinerun
+      type: string
   steps:
     - image: "quay.io/okd/tekton-worker:latest"
       name: "trigger-graph-update"
@@ -41,13 +46,13 @@ spec:
         #!/usr/bin/env bash
         set -euo pipefail
 
-        oc create -n "$(context.pipelineRun.namespace)" -f - <<EOF
+        oc create -n "$(context.taskRun.namespace)" -f - <<EOF
         apiVersion: tekton.dev/v1beta1
         kind: PipelineRun
         metadata:
           generateName: okd-graph-update-
           labels:
-            okd.io/parent-pipelinerun: "$(context.pipelineRun.name)"
+            okd.io/parent-pipelinerun: "$(params.parent-pipelinerun)"
         spec:
           params:
           - name: release-name
