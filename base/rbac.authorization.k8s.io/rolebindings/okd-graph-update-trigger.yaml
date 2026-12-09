@@ -1,0 +1,17 @@
+---
+# trigger-graph-update starts okd-graph-update-pipeline from inside okd-release-pipeline, so the
+# release pipeline's service account needs to create PipelineRuns. OpenShift Pipelines runs
+# PipelineRuns as "pipeline" by default and upstream Tekton as "default"; both are bound here.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: okd-graph-update-trigger
+subjects:
+  - kind: ServiceAccount
+    name: pipeline
+  - kind: ServiceAccount
+    name: default
+roleRef:
+  kind: Role
+  name: okd-graph-update-trigger
+  apiGroup: rbac.authorization.k8s.io

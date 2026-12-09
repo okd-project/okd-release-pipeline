@@ -50,7 +50,7 @@ spec:
         # find the last release name (highest version number)
         # for stable stream, query GitHub releases to find the highest version (includes rejected releases that were pushed)
         # for next stream, query the imagestream
-        if [[ "$(params.target-release-stream)" == "4-scos-stable" ]]; then
+        if [[ "$(params.target-release-stream)" == *-scos-stable ]]; then
             # Extract version from picked release to match only same major.minor releases
             OKD_VERSION=$(echo "$(params.picked-release-name)" | cut -d '-' -f 1)
             
