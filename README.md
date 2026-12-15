@@ -42,6 +42,13 @@ PipelineRun, so the release pipeline still finishes and sends its notification o
    makes one commit per channel and opens an `Enable <release> in <feeder> channels` PR. If no channel matches (e.g. the
    first release of a new minor), it fails rather than creating a channel.
 
+The task requests squash auto-merge for each new PR and exits without waiting for CI.
+If the request fails, rerun the task to retry auto-merge on the GitHub App's open PR.
+
+Before deploying the task, enable **Allow auto-merge** in cincinnati-graph-data and require both
+`validate-blocked-edges` and `graph-data` on the target branch. Without required checks, GitHub can merge
+the PR before CI finishes.
+
 The PR is opened by the same GitHub App that creates the OKD GitHub releases (okd-tekton-token, via
 `get-github-access-token` and the `okd-githubapp-auth` secret). It pushes the `okd-release/<release>` branch straight to
 cincinnati-graph-data, so the app's okd-project installation must include that repository, with **Contents** and

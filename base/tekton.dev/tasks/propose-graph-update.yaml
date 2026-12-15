@@ -5,9 +5,8 @@ metadata:
   name: propose-graph-update
 spec:
   description: >-
-    Opens a PR against the OKD cincinnati-graph-data repository adding an accepted release
-    to every channel whose feeder matches the release stream, mirroring the
-    "Enable X in candidate channel" PRs ART opens for OCP.
+    Opens a PR to add an accepted release to every OKD channel whose feeder matches
+    the release stream and requests squash auto-merge after required checks pass.
   params:
     - description: The name of the accepted release (e.g., 5.0.0-okd-scos.2)
       name: release-name
@@ -197,9 +196,13 @@ spec:
         BRANCH="okd-release/${RELEASE_NAME}"
 
         EXISTING="$(gh api "repos/${GRAPH_DATA_REPO}/pulls?state=open&base=${GRAPH_DATA_BASE_BRANCH}&head=${GRAPH_DATA_REPO%%/*}:${BRANCH}" \
-          --jq '.[0].html_url // empty')"
+          --jq '.[0] // empty')"
         if [[ -n "$EXISTING" ]]; then
-          echo "[INFO] Existing PR: ${EXISTING}"
+          PR_URL="$(jq -r '.html_url' <<< "$EXISTING")"
+          echo "[INFO] Existing PR: ${PR_URL}"
+          if jq -e --arg bot "$GIT_NAME" '.user.login == $bot and .auto_merge == null' <<< "$EXISTING" >/dev/null; then
+            gh pr merge "$PR_URL" --auto --squash
+          fi
           exit 0
         fi
 
@@ -222,3 +225,4 @@ spec:
           -f body="$BODY" \
           --jq '.html_url')"
         echo "[INFO] Opened PR: ${PR_URL}"
+        gh pr merge "$PR_URL" --auto --squash
